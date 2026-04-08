@@ -1,0 +1,88 @@
+@import url('https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;600;700;800&family=Manrope:wght@400;500;600&family=Space+Grotesk:wght@400;500;700&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap');
+@import "tailwindcss";
+
+@theme {
+  --font-headline: "Plus Jakarta Sans", sans-serif;
+  --font-body: "Manrope", sans-serif;
+  --font-label: "Space Grotesk", sans-serif;
+
+  --color-primary: #a4a6ff;
+  --color-primary-dim: #6062f2;
+  --color-on-primary: #0d0e12;
+  --color-secondary: #e1e1ef;
+  --color-on-secondary: #0d0e12;
+  --color-tertiary: #b4b5ff;
+  --color-on-tertiary: #0d0e12;
+  --color-error: #ffb4ab;
+  --color-on-error: #690005;
+  --color-background: #0d0e12;
+  --color-surface: #0d0e12;
+  --color-on-surface: #f7f5fc;
+  --color-on-surface-variant: #abaab0;
+  --color-surface-container: #18191e;
+  --color-surface-container-low: #121318;
+  --color-surface-container-high: #1e1f25;
+  --color-surface-container-highest: #24252c;
+  --color-outline-variant: #47484d;
+
+  @keyframes shimmer {
+    from { transform: translateX(-100%); }
+    to { transform: translateX(100%); }
+  }
+
+  @keyframes gradient-x {
+    0% { background-position: 0% 50%; }
+    50% { background-position: 100% 50%; }
+    100% { background-position: 0% 50%; }
+  }
+}
+
+.animate-gradient-x {
+  background-size: 200% 200%;
+  animation: gradient-x 15s ease infinite;
+}
+
+@layer base {
+  body {
+    @apply font-body antialiased bg-background text-on-surface;
+  }
+}
+
+.plus-jakarta-sans { font-family: 'Plus Jakarta Sans', sans-serif; }
+.space-grotesk { font-family: 'Space Grotesk', sans-serif; }
+.material-symbols-outlined { font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24; }
+
+.glass-card { 
+  background: rgba(36, 37, 44, 0.6); 
+  backdrop-filter: blur(20px); 
+}
+
+.glass-panel {
+  @apply bg-surface-container/60 backdrop-blur-xl border border-outline-variant/10 rounded-3xl;
+}
+
+.mermaid-container {
+  @apply bg-surface-container-low/50 backdrop-blur-md border border-outline-variant/5 rounded-2xl p-6;
+}
+
+.mermaid-container svg {
+  @apply max-w-full h-auto mx-auto;
+}
+
+/* Monaco Editor Overrides */
+.monaco-editor {
+  padding-top: 10px;
+}
+
+::-webkit-scrollbar {
+  width: 8px;
+}
+
+::-webkit-scrollbar-track {
+  @apply bg-transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  @apply bg-white/10 rounded-full hover:bg-white/20;
+}

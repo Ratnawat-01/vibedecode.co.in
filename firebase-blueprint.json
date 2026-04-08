@@ -1,0 +1,97 @@
+{
+  "entities": {
+    "waitlist": {
+      "title": "Waitlist",
+      "description": "Users who have joined the free access waitlist",
+      "type": "object",
+      "properties": {
+        "name": {
+          "type": "string",
+          "description": "User's name"
+        },
+        "email": {
+          "type": "string",
+          "format": "email",
+          "description": "User's email"
+        },
+        "profession": {
+          "type": "string",
+          "enum": ["student", "working"],
+          "description": "User's profession"
+        },
+        "source": {
+          "type": "string",
+          "enum": ["instagram", "friends", "other"],
+          "description": "Where they heard about us"
+        },
+        "user_id": {
+          "type": "string",
+          "description": "Firebase Auth UID"
+        },
+        "timestamp": {
+          "type": "string",
+          "format": "date-time",
+          "description": "When they joined"
+        }
+      },
+      "required": ["name", "email", "profession", "source", "user_id", "timestamp"]
+    },
+    "project": {
+      "title": "Project Analysis",
+      "description": "A saved project analysis history item",
+      "type": "object",
+      "properties": {
+        "user_id": {
+          "type": "string",
+          "description": "Firebase Auth UID"
+        },
+        "name": {
+          "type": "string",
+          "description": "Project name"
+        },
+        "source_type": {
+          "type": "string",
+          "enum": ["upload", "github"],
+          "description": "How the project was imported"
+        },
+        "github_url": {
+          "type": "string",
+          "description": "GitHub repository URL if applicable"
+        },
+        "summary": {
+          "type": "string",
+          "description": "Short one-line summary of the project"
+        },
+        "timestamp": {
+          "type": "string",
+          "format": "date-time",
+          "description": "When the analysis was performed"
+        },
+        "model": {
+          "type": "string",
+          "description": "The AI model used for analysis"
+        },
+        "status": {
+          "type": "string",
+          "enum": ["completed", "failed", "partial"],
+          "description": "Status of the analysis"
+        },
+        "analysis_result": {
+          "type": "object",
+          "description": "The full analysis data"
+        }
+      },
+      "required": ["user_id", "name", "source_type", "timestamp", "model", "status", "analysis_result"]
+    }
+  },
+  "firestore": {
+    "/waitlist/{userId}": {
+      "schema": "waitlist",
+      "description": "Waitlist entries keyed by user ID"
+    },
+    "/projects/{projectId}": {
+      "schema": "project",
+      "description": "Saved project analyses"
+    }
+  }
+}

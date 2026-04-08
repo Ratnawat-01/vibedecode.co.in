@@ -1,0 +1,5 @@
+{
+  "name": "VibeDecode",
+  "description": "Upload any frontend project folder and get a complete visual + logical explanation. Stop vibe coding, start understanding.",
+  "requestFramePermissions": []
+}

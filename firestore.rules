@@ -1,0 +1,74 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // ===============================================================
+    // Assumed Data Model
+    // ===============================================================
+    //
+    // Collection: waitlist
+    // Document ID: userId
+    // Fields:
+    //   - name: string (required)
+    //   - email: string (required, email format)
+    //   - user_id: string (required)
+    //   - timestamp: timestamp (required)
+    //
+    // ===============================================================
+
+    // Helper Functions
+    function isAuthenticated() {
+      return request.auth != null;
+    }
+
+    function isOwner(userId) {
+      return isAuthenticated() && request.auth.uid == userId;
+    }
+
+    function isValidEmail(email) {
+      return email is string && email.matches("^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\\.[a-zA-Z]{2,}$");
+    }
+
+    function isValidWaitlistEntry(data) {
+      return data.keys().hasAll(['name', 'email', 'profession', 'source', 'user_id', 'timestamp']) &&
+             data.keys().hasOnly(['name', 'email', 'profession', 'source', 'user_id', 'timestamp']) &&
+             data.name is string && data.name.size() > 0 && data.name.size() < 100 &&
+             isValidEmail(data.email) &&
+             data.profession in ['student', 'working'] &&
+             data.source in ['instagram', 'friends', 'other'] &&
+             data.user_id == request.auth.uid &&
+             data.timestamp is timestamp;
+    }
+
+    function isValidProject(data) {
+      return data.keys().hasAll(['user_id', 'name', 'source_type', 'timestamp', 'model', 'status', 'analysis_result']) &&
+             data.user_id == request.auth.uid &&
+             data.name is string && data.name.size() > 0 && data.name.size() < 255 &&
+             data.source_type in ['upload', 'github'] &&
+             data.timestamp is timestamp &&
+             data.model is string &&
+             data.status in ['completed', 'failed', 'partial'] &&
+             data.analysis_result is map &&
+             (!('summary' in data) || (data.summary is string && data.summary.size() < 1000)) &&
+             (!('github_url' in data) || (data.github_url == null || (data.github_url is string && data.github_url.size() < 500)));
+    }
+
+    match /waitlist/{userId} {
+      allow read: if isOwner(userId);
+      allow create: if isOwner(userId) && isValidWaitlistEntry(request.resource.data);
+      allow update: if false; // Waitlist entries are immutable
+      allow delete: if isOwner(userId);
+    }
+
+    match /projects/{projectId} {
+      allow read: if isAuthenticated() && resource.data.user_id == request.auth.uid;
+      allow create: if isAuthenticated() && isValidProject(request.resource.data);
+      allow update: if isAuthenticated() && resource.data.user_id == request.auth.uid && isValidProject(request.resource.data);
+      allow delete: if isAuthenticated() && resource.data.user_id == request.auth.uid;
+    }
+
+    // Default deny
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}
